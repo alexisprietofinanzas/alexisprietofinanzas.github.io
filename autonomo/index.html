@@ -500,7 +500,7 @@ footer .sig b{color:var(--bone);font-family:var(--serif);font-size:15px;letter-s
       <div style="grid-column:span 2;border-right:0"><div class="l">Capital que necesitarían los tuyos</div><div class="v" id="d-cap" style="color:var(--gold)">—</div></div>
     </div>
     <div class="d-cta">
-      <h4>Tus números, revisados por alguien de carne y hueso.</h4>
+      <h4>Si quieres que veamos juntos el plan, escríbeme al WhatsApp.</h4>
       <p class="sub">Mándame tu diagnóstico y en 20 minutos te digo qué agujero taparía primero. Sin compromiso, y si lo tienes bien, te lo diré.</p>
       <div class="field"><label for="i-name">Tu nombre <span>(opcional)</span></label><div class="money txt"><input id="i-name" autocomplete="given-name" placeholder="Cómo te llamas"></div></div>
       <a class="wa wa-link" id="wa" href="https://wa.me/34678955649" target="_blank" rel="noopener" data-src="final"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16.04 3C8.86 3 3.03 8.82 3.03 16c0 2.3.6 4.53 1.74 6.5L3 29l6.68-1.75A13 13 0 0 0 16.04 29C23.2 29 29 23.18 29 16S23.2 3 16.04 3Zm0 23.8c-2 0-3.95-.54-5.65-1.56l-.4-.24-3.96 1.04 1.06-3.86-.26-.4A10.77 10.77 0 0 1 5.2 16c0-5.97 4.86-10.82 10.84-10.82 5.97 0 10.8 4.85 10.8 10.82 0 5.97-4.83 10.8-10.8 10.8Zm5.93-8.1c-.33-.16-1.94-.96-2.24-1.07-.3-.11-.52-.16-.74.17-.22.32-.85 1.06-1.04 1.28-.19.22-.38.24-.71.08-.33-.16-1.38-.51-2.63-1.62-.97-.87-1.63-1.94-1.82-2.26-.19-.33-.02-.5.14-.66.15-.15.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.32-1.14 1.11-1.14 2.72 0 1.6 1.17 3.15 1.33 3.37.16.22 2.3 3.5 5.56 4.9.78.34 1.38.54 1.86.69.78.25 1.49.21 2.05.13.63-.09 1.94-.79 2.21-1.56.27-.77.27-1.43.19-1.56-.08-.14-.3-.22-.63-.38Z"/></svg><span>Envíame mi diagnóstico</span></a>
@@ -603,22 +603,24 @@ footer .sig b{color:var(--bone);font-family:var(--serif);font-size:15px;letter-s
     // baja
     var base=parse($("i-base").value)||r[2],cuota=base*0.315,g=parse($("i-gastos").value),ah=parse($("i-ahorro").value);
     $("baja-tag").textContent="base "+eur(base,2);
-    var m1=base*0.59-cuota,m2=base*0.75-cuota,m3=base*0.75,h="";
-    [["Mes 1","días 1-30",m1],["Mes 2","sigues pagando cuota",m2],["Mes 3+","sin cuota",m3]].forEach(function(x){
-      var cob=Math.max(0,x[2]),pct=g>0?Math.min(100,cob/g*100):100,falta=Math.max(0,g-cob);
-      h+='<div class="mrow"><div class="ml"><b>'+x[0]+'</b>'+x[1]+'</div><div class="bar"><div class="fill" style="width:'+pct+'%"></div><div class="tx"><span class="a">'+(pct>24?eur(cob):"")+'</span><span class="b">'+(falta>0?"−"+eur(falta):"cubierto")+'</span></div></div></div>';
+    var m1=base*0.59,m2=base*0.75,m3=base*0.75,g3=Math.max(0,g-cuota),h="";
+    [["Mes 1","días 1-30",m1,g],["Mes 2","sigues pagando cuota",m2,g],["Mes 3+","ya sin pagar cuota",m3,g3]].forEach(function(x){
+      var cob=Math.max(0,x[2]),gm=x[3],pct=gm>0?Math.min(100,cob/gm*100):100,falta=Math.max(0,gm-cob);
+      h+='<div class="mrow"><div class="ml"><b>'+x[0]+'</b>'+x[1]+'</div><div class="bar"><div class="fill" style="width:'+pct+'%"></div><div class="tx"><span class="a">'+(pct>24?eur(cob):"")+'</span><span class="b"'+(falta>0?"":' style="color:var(--deep)"')+'>'+(falta>0?"−"+eur(falta):"cubierto")+'</span></div></div></div>';
     });
     $("months").innerHTML=h;
     var hueco=Math.max(0,g-m1); R.hueco=hueco;
     setNum("o-hueco",hueco,function(v){return v>0.5?"−"+eur(v):"0 €"},"big "+(hueco>0?"neg":"ok"));
-    var rem=ah,mm=0,gaps=[g-m1,g-m2,g-m3];
+    var rem=ah,mm=0,gaps=[g-m1,g-m2,g3-m3];
     for(var k=0;k<60;k++){var gap=Math.max(0,gaps[Math.min(k,2)]);if(gap<=0){mm=Infinity;break}if(rem>=gap){rem-=gap;mm++}else{mm+=rem/gap;break}}
     var txt;
-    if(mm===Infinity) txt="Con lo que cobrarías cubres tus gastos. <b>Bien montado.</b>";
+    var arr=Math.max(0,gaps[0])+Math.max(0,gaps[1]);
+    if(mm===Infinity&&arr<=0.5) txt="Con lo que cobrarías cubres tus gastos. <b>Bien montado.</b>";
+    else if(mm===Infinity) txt="Los dos primeros meses te faltan <b>"+eur(arr)+"</b> y salen de tus ahorros. Desde el tercero, lo que cobras cubre tus gastos.";
     else if(mm<1) txt="Con tus ahorros <b>no llegas ni al primer mes</b>. Ese es tu primer agujero.";
     else{var mt=mm>=10?Math.floor(mm):Math.floor(mm*10)/10;txt="Tus ahorros aguantan <b>"+grp(mt,mt%1?1:0)+(mt===1?" mes":" meses")+"</b> de baja. "+(mm<3?"Menos de 3: <b>es tu primer agujero.</b>":"Más de 3 meses: vas con margen.")}
     $("o-aguante").innerHTML=txt;
-    $("mid-t").textContent=hueco>0?"Te faltan "+eur(hueco)+" al mes. Te digo cómo taparlo.":"Lo tienes cubierto. Revisamos el resto?";
+    $("mid-t").textContent=hueco>0?"Te faltan "+eur(hueco)+" el primer mes. Te digo cómo taparlo.":"Lo tienes cubierto. Revisamos el resto?";
     // salud
     var ded=S.pers*500,sah=ded*S.irpf/100;R.salud=sah;
     setNum("o-sded",ded,function(v){return eur(v)});setNum("o-sahorro",sah,function(v){return eur(v)});
